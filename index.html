@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fortune Glass Orb</title>
+<style>
+:root {
+  --bg: #0a0f16;
+  --panel: rgba(255,255,255,0.05);
+  --border: rgba(255,255,255,0.08);
+  --green: #00ffa3;
+  --pink: #ff3d81;
+  --violet: #b388ff;
+  --text: #e8eef7;
+  --muted: #8b98ab;
+  --radius: 14px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.5;
+}
+header { padding: 26px 16px 6px; text-align: center; }
+header h1 { font-size: 1.7rem; letter-spacing: 0.5px; }
+header h1 span { color: var(--violet); }
+header p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 14px 16px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); }
+.question-panel { padding: 14px; }
+.question-panel label {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+#questionInput {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.04);
+  color: var(--text);
+  font: inherit;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+#questionInput:focus { outline: none; border-color: var(--violet); background: rgba(179,136,255,0.08); }
+.orb-zone { text-align: center; padding: 8px 0 4px; }
+.orb {
+  width: 270px;
+  height: 270px;
+  max-width: 82vw;
+  border-radius: 50%;
+  margin: 0 auto;
+  position: relative;
+  border: 1px solid rgba(255,255,255,0.14);
+  background:
+    radial-gradient(circle at 30% 22%, rgba(255,255,255,0.38), rgba(255,255,255,0.06) 26%, transparent 52%),
+    radial-gradient(circle at 72% 82%, rgba(179,136,255,0.28), transparent 42%),
+    radial-gradient(circle at 50% 50%, #151c2a 0%, #0d1320 55%, #060a12 100%);
+  box-shadow:
+    inset 0 -22px 44px rgba(0,0,0,0.6),
+    inset 0 16px 34px rgba(179,136,255,0.14),
+    0 24px 60px rgba(0,0,0,0.55),
+    0 0 46px rgba(0,255,163,0.09);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: box-shadow 0.2s ease;
+  font: inherit;
+}
+.orb:hover {
+  box-shadow:
+    inset 0 -22px 44px rgba(0,0,0,0.6),
+    inset 0 16px 34px rgba(179,136,255,0.2),
+    0 24px 60px rgba(0,0,0,0.55),
+    0 0 70px rgba(179,136,255,0.22);
+}
+.orb:focus-visible { outline: 2px solid var(--violet); outline-offset: 6px; }
+.orb.shaking { animation: shake 0.65s ease-in-out; }
+@keyframes shake {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  15% { transform: translate(-9px, 3px) rotate(-4deg); }
+  30% { transform: translate(8px, -4px) rotate(3deg); }
+  45% { transform: translate(-7px, 4px) rotate(-3deg); }
+  60% { transform: translate(6px, -3px) rotate(2deg); }
+  75% { transform: translate(-4px, 2px) rotate(-1deg); }
+}
+.orb-window {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  transform: translate(-50%, -50%);
+  width: 150px;
+  height: 130px;
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+  background: linear-gradient(165deg, rgba(179,136,255,0.4), rgba(0,255,163,0.14) 70%, rgba(255,61,129,0.12));
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 14px 18px;
+}
+.answer {
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--text);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.45s ease 0.08s, transform 0.45s ease 0.08s;
+}
+.answer.show { opacity: 1; transform: translateY(0); }
+.answer.positive { color: var(--green); }
+.answer.neutral { color: var(--violet); }
+.answer.negative { color: var(--pink); }
+.orb-hint { color: var(--muted); font-size: 0.85rem; margin-top: 16px; }
+.legend {
+  display: flex;
+  gap: 18px;
+  justify-content: center;
+  padding: 12px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.history-panel { padding: 16px; }
+.history-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 10px; }
+.history-head h2 { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+#clearBtn {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,61,129,0.5);
+  background: transparent;
+  color: var(--pink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+#clearBtn:hover { background: rgba(255,61,129,0.12); }
+#clearBtn:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+#historyList { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.h-item {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.h-q { color: var(--muted); font-size: 0.82rem; font-style: italic; }
+.h-a { font-size: 0.92rem; font-weight: 600; }
+.h-a.positive { color: var(--green); }
+.h-a.neutral { color: var(--violet); }
+.h-a.negative { color: var(--pink); }
+.history-empty { color: var(--muted); font-size: 0.85rem; }
+.hidden { display: none; }
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.78rem;
+  padding: 16px;
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 480px) {
+  header h1 { font-size: 1.4rem; }
+  .orb { width: 230px; height: 230px; }
+  .orb-window { width: 128px; height: 112px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Fortune <span>Glass</span> Orb</h1>
+  <p>Ask, shake, and let the glass decide.</p>
+</header>
+<main>
+  <section class="panel question-panel" aria-label="Question input">
+    <label for="questionInput">Your question (optional)</label>
+    <input type="text" id="questionInput" maxlength="120" placeholder="Will today be a good day?" aria-label="Your question for the orb">
+  </section>
+
+  <section class="orb-zone" aria-label="Fortune orb">
+    <button class="orb" id="orb" aria-label="Shake the fortune orb to reveal an answer">
+      <span class="orb-window"><span class="answer" id="answerEl" aria-live="polite">Tap to shake</span></span>
+    </button>
+    <p class="orb-hint">Tap the orb or press Space to shake it</p>
+  </section>
+
+  <section class="panel legend" aria-label="Answer categories">
+    <span><i class="dot" style="background:#00ffa3"></i> Positive</span>
+    <span><i class="dot" style="background:#b388ff"></i> Neutral</span>
+    <span><i class="dot" style="background:#ff3d81"></i> Negative</span>
+  </section>
+
+  <section class="panel history-panel" aria-label="History">
+    <div class="history-head">
+      <h2>History</h2>
+      <button id="clearBtn" aria-label="Clear history">Clear</button>
+    </div>
+    <ul id="historyList"></ul>
+    <p class="history-empty" id="historyEmpty">No fortunes told yet in this browser.</p>
+  </section>
+</main>
+<footer>Fortune Glass Orb — answers are random, history stays in your browser's local storage.</footer>
+
+<script>
+(function () {
+  "use strict";
+  var LS_HIST = "fortuneOrb.history";
+  var POSITIVE = [
+    "It is certain.",
+    "Absolutely yes.",
+    "The stars align for you.",
+    "Success is on the horizon.",
+    "All signs point to yes.",
+    "You already know the answer.",
+    "Yes — trust your instinct.",
+    "Good fortune is coming.",
+    "It will work out better than expected.",
+    "Yes, and sooner than you think."
+  ];
+  var NEUTRAL = [
+    "Ask again later.",
+    "The outcome is unclear.",
+    "Focus on what you can control.",
+    "It depends on your next step.",
+    "Neither yes nor no.",
+    "The answer requires patience.",
+    "Consider all angles first.",
+    "Time will reveal it.",
+    "Maybe — and maybe not.",
+    "The mist has not lifted yet."
+  ];
+  var NEGATIVE = [
+    "No — not this time.",
+    "Do not count on it.",
+    "The outlook is bleak.",
+    "It is better to let it go.",
+    "Chances are slim.",
+    "Not in the near future.",
+    "The answer is no.",
+    "Doubt clouds the path.",
+    "Expect delays and setbacks.",
+    "Do not pursue it further."
+  ];
+
+  var orb = document.getElementById("orb");
+  var answerEl = document.getElementById("answerEl");
+  var questionInput = document.getElementById("questionInput");
+  var historyList = document.getElementById("historyList");
+  var historyEmpty = document.getElementById("historyEmpty");
+  var clearBtn = document.getElementById("clearBtn");
+
+  function loadJSON(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) { return fallback; }
+  }
+  function saveJSON(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage unavailable */ }
+  }
+
+  function pickAnswer() {
+    var roll = Math.random();
+    if (roll < 0.34) { return { text: POSITIVE[Math.floor(Math.random() * POSITIVE.length)], cat: "positive" }; }
+    if (roll < 0.67) { return { text: NEUTRAL[Math.floor(Math.random() * NEUTRAL.length)], cat: "neutral" }; }
+    return { text: NEGATIVE[Math.floor(Math.random() * NEGATIVE.length)], cat: "negative" };
+  }
+
+  function shakeOrb() {
+    if (orb.classList.contains("shaking")) { return; }
+    answerEl.className = "answer";
+    answerEl.textContent = "";
+    void orb.offsetWidth;
+    orb.classList.add("shaking");
+    var res = pickAnswer();
+    window.setTimeout(function () {
+      orb.classList.remove("shaking");
+      answerEl.textContent = res.text;
+      answerEl.className = "answer " + res.cat + " show";
+      addHistory(questionInput.value.trim(), res);
+    }, 700);
+  }
+
+  function addHistory(question, res) {
+    var list = loadJSON(LS_HIST, []);
+    list.push({ q: question, a: res.text, cat: res.cat, ts: Date.now() });
+    while (list.length > 40) { list.shift(); }
+    saveJSON(LS_HIST, list);
+    renderHistory();
+  }
+
+  function renderHistory() {
+    var list = loadJSON(LS_HIST, []);
+    historyList.innerHTML = "";
+    historyEmpty.classList.toggle("hidden", list.length > 0);
+    for (var i = list.length - 1; i >= 0; i--) {
+      var item = list[i];
+      var li = document.createElement("li");
+      li.className = "h-item";
+      var q = document.createElement("span");
+      q.className = "h-q";
+      q.textContent = item.q ? "\"" + item.q + "\"" : "No question";
+      var a = document.createElement("span");
+      a.className = "h-a " + item.cat;
+      a.textContent = item.a;
+      li.appendChild(q);
+      li.appendChild(a);
+      historyList.appendChild(li);
+    }
+  }
+
+  orb.addEventListener("click", shakeOrb);
+
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== " ") { return; }
+    var tag = document.activeElement ? document.activeElement.tagName : "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "BUTTON") { return; }
+    ev.preventDefault();
+    shakeOrb();
+  });
+
+  clearBtn.addEventListener("click", function () {
+    try { localStorage.removeItem(LS_HIST); } catch (e) { /* ignore */ }
+    renderHistory();
+  });
+
+  try { renderHistory(); } catch (e) { /* ignore init errors */ }
+})();
+</script>
+</body>
+</html>
